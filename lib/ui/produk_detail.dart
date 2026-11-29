@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app/bloc/produk_bloc.dart';
 import 'package:flutter_app/model/produk.dart';
 import 'package:flutter_app/ui/produk_form.dart';
+import 'package:flutter_app/ui/produk_page.dart';
+import 'package:flutter_app/widget/warning_dialog.dart';
 
 class ProdukDetail extends StatefulWidget {
   Produk? produk;
@@ -45,17 +48,20 @@ class _ProdukDetailState extends State<ProdukDetail> {
       mainAxisSize: MainAxisSize.min,
       children: [
         OutlinedButton(
-            child: const Text("EDIT"),
-            onPressed: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => ProdukForm(
-                            produk: widget.produk!,
-                          )));
-            }),
+          child: const Text("EDIT"),
+          onPressed: () {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => ProdukForm(
+                          produk: widget.produk!,
+                        )));
+          },
+        ),
         OutlinedButton(
-            child: const Text("DELETE"), onPressed: () => confirmHapus()),
+          child: const Text("DELETE"),
+          onPressed: () => confirmHapus(),
+        ),
       ],
     );
   }
@@ -66,7 +72,18 @@ class _ProdukDetailState extends State<ProdukDetail> {
       actions: [
         OutlinedButton(
           child: const Text("Ya"),
-          onPressed: () {},
+          onPressed: () {
+            ProdukBloc.deleteProduk(id: widget.produk!.id).then((value) {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (BuildContext context) => const ProdukPage()));
+            }, onError: (error) {
+              showDialog(
+                  context: context,
+                  builder: (BuildContext context) => const WarningDialog(
+                        description: "Hapus data gagal, silahkan coba lagi",
+                      ));
+            });
+          },
         ),
         OutlinedButton(
           child: const Text("Batal"),
